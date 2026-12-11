@@ -6,32 +6,37 @@ import socket
 host = "127.0.0.1"
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.bind((host, 9999))
+sock.bind((host, 5000))
 
-now = time.time()
 counts = {}
 window = {}
 ban_list = []
 lasttime = {}
+msg = "rly twin"
 
 while True:
     data, addr = sock.recvfrom(1024)
+    now = time.time()
+    ip = addr[0]
 
-    if addr in ban_list and now - lasttime[addr] >= 15:
-        print("THIS DUDE IS ALREADY BANNED WHO DOES HE THINK HE IS")
-        lasttime[addr] = set()
-        lasttime.add(addr) == now
+    if ip in ban_list:
+        if now - lasttime[ip] >= 15:
+            print("THIS DUDE IS ALREADY BANNED WHO DOES HE THINK HE IS")
+            lasttime[ip] = now
+            sock.sendto(msg.encode("utf-8"), addr)
         continue
 
-    if addr not in window or now - window <=3:
-        window[addr] = now
-        counts[addr] = 0
+    if ip not in window or now - window[ip] > 3:
+        window[ip] = now
+        counts[ip] = 0
 
-    counts[addr] += 1
+    counts[ip] += 1
 
-    if counts[addr] >= 15 and now - window <=3:
-        ban_list.append(addr)
-        print(f"Banned {addr}")
+    if counts[ip] >= 15 and now - window[ip] <=3:
+        ban_list.append(ip)
+        lasttime[ip] = now
+        print(f"Banned {ip}")
+        sock.sendto(msg.encode("utf-8"), addr)
         continue
 
     gyaat = struct.unpack("!HI", data[:6])
@@ -39,6 +44,7 @@ while True:
     number = gyaat[1]
     boobies = data[6:].decode("utf-8", errors="ignore")
     boobies = boobies[1:]
-    print(f"secret code: {code}"
-          f"Packet number: {number}"
+    print(f"secret code: {code}\n"
+          f"Packet number: {number}\n"
           f"Message: {boobies}")
+    print()
